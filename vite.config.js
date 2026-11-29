@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: process.env.VITE_API_PROXY || 'https://backend-stockplus.vercel.app/',
+        target: process.env.VITE_API_PROXY || 'https://backend-stockplus.vercel.app',
         changeOrigin: true,
       },
     },
