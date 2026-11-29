@@ -39,7 +39,7 @@ export function LoginPage({ onLogin }) {
   };
 
   return (
-    <div className="login-shell">
+    <main className="login-shell">
       <div className="login-art">
         <div className="brand">
           <span className="brand-mark">
@@ -173,6 +173,6 @@ export function LoginPage({ onLogin }) {
           </div>
         </form>
       </div>
-    </div>
+    </main>
   );
 }
