@@ -53,6 +53,14 @@ export const BP_XS = 390; // extra‑small breakpoint – very small phones
 export const DUPLICATE_MAX_MATCHES = 5;
 
 /**
+ * Parameter harga jual semi-otomatis pada form Tambah Barang Baru.
+ * - DEFAULT_MARKUP_PERCENT: persentase margin awal dari HPP (misal 40 = HPP + 40%)
+ * - MARKUP_ROUND_STEP: kelipatan pembulatan harga jual otomatis (1 = rupiah terdekat, 100/500 = kelipatan Rp100/Rp500)
+ */
+export const DEFAULT_MARKUP_PERCENT = 40;
+export const MARKUP_ROUND_STEP = 1;
+
+/**
  * Parameter tampilan & cetak label barcode Code 128B.
  * - barWidth: ketebalan garis terkecil (px)
  * - barHeight: tinggi batang barcode (px)
@@ -97,6 +105,7 @@ export const DEFAULT_SETTINGS = {
 
 export const STORAGE_KEYS = {
   user: 'sp-user',
+  token: 'sp-token',
   items: 'sp-items',
   batch: 'sp-batch',
   draftForm: 'sp-draft-form',
@@ -104,4 +113,20 @@ export const STORAGE_KEYS = {
   audit: 'sp-audit',
   settings: 'sp-settings',
   dark: 'sp-dark',
+};
+
+/**
+ * Parameter koneksi Backend Laravel API.
+ * - baseUrl: URL dasar API (default '/api' memakai Vite proxy ke http://127.0.0.1:8000)
+ * - timeoutMs: batas waktu request API normal (ms)
+ * - importTimeoutMs: batas waktu khusus import massal EXPORT DATA 2 (ms)
+ * - loadingOverlayDelayMs: jeda sebelum loading screen penuh muncul (ms, 0 = langsung tampil)
+ * - enabled: ubah ke false jika ingin menjalankan frontend murni offline/localStorage
+ */
+export const API_CONFIG = {
+  baseUrl: import.meta.env.VITE_API_URL || '/api',
+  timeoutMs: 15000,
+  importTimeoutMs: 120000,
+  loadingOverlayDelayMs: 150,
+  enabled: true,
 };

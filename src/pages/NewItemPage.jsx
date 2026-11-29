@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Info, Plus, RefreshCw, ScanBarcode, Tag } from 'lucide-react';
-import { DUPLICATE_MAX_MATCHES } from '../config/appConfig';
+import { DEFAULT_MARKUP_PERCENT, DUPLICATE_MAX_MATCHES, MARKUP_ROUND_STEP } from '../config/appConfig';
 import { BarcodeLabel } from '../components/BarcodeLabel';
 import { findDuplicateNames, getNextCode } from '../utils/iposExcel';
 
@@ -98,8 +98,29 @@ function ComboField({ label, value, options, onChange, placeholder }) {
   );
 }
 
+/** Hitung harga jual dari HPP + persen markup, dibulatkan ke kelipatan MARKUP_ROUND_STEP */
+function calcPriceFromMarkup(cost, pct) {
+  if (!cost) return 0;
+  const raw = cost * (1 + pct / 100);
+  const step = MARKUP_ROUND_STEP > 1 ? MARKUP_ROUND_STEP : 1;
+  return Math.max(0, Math.round(raw / step) * step);
+}
+
+/** Hitung persen markup dari HPP dan harga jual */
+function calcMarkupFromPrice(cost, price) {
+  if (!cost) return String(DEFAULT_MARKUP_PERCENT);
+  const pct = ((price - cost) / cost) * 100;
+  const rounded = Math.round(pct * 10) / 10;
+  return String(rounded);
+}
+
 // ── Halaman utama ─────────────────────────────────────────────────────────────
 export function NewItemPage({ items, batch, form, setForm, onSaveNew, onCancel }) {
+  const [markupPct, setMarkupPct] = useState(() =>
+    Number(form.cost) > 0 && Number(form.price) > 0
+      ? calcMarkupFromPrice(Number(form.cost), Number(form.price))
+      : String(DEFAULT_MARKUP_PERCENT)
+  );
   const autoCode = useMemo(
     () => getNextCode(form.group, items, batch),
     [form.group, items, batch]
@@ -161,6 +182,28 @@ export function NewItemPage({ items, batch, form, setForm, onSaveNew, onCancel }
 
   function setName(val) {
     setForm({ ...form, name: val.toUpperCase() });
+  }
+
+  function handleCostChange(cost) {
+    const pct = parseFloat(markupPct);
+    const nextPrice =
+      cost > 0 && !Number.isNaN(pct) ? calcPriceFromMarkup(cost, pct) : form.price;
+    setForm({ ...form, cost, price: cost > 0 ? nextPrice : '' });
+  }
+
+  function handlePriceChange(price) {
+    setForm({ ...form, price });
+    if (Number(form.cost) > 0) {
+      setMarkupPct(calcMarkupFromPrice(Number(form.cost), price));
+    }
+  }
+
+  function handleMarkupChange(val) {
+    setMarkupPct(val);
+    const pct = parseFloat(val);
+    if (Number(form.cost) > 0 && !Number.isNaN(pct)) {
+      setForm({ ...form, price: calcPriceFromMarkup(Number(form.cost), pct) });
+    }
   }
 
   return (
@@ -310,20 +353,33 @@ export function NewItemPage({ items, batch, form, setForm, onSaveNew, onCancel }
               <span>Rp</span>
               <RupiahInput
                 value={form.cost}
-                onChange={(n) => setForm({ ...form, cost: n })}
+                onChange={handleCostChange}
               />
             </div>
           </div>
 
           {/* ── Harga jual ── */}
           <div className="field">
-            <label>Harga jual</label>
-            <div className="currency-input">
-              <span>Rp</span>
-              <RupiahInput
-                value={form.price}
-                onChange={(n) => setForm({ ...form, price: n })}
-              />
+            <label>Harga jual (HPP + {markupPct || 0}%)</label>
+            <div className="price-markup-row">
+              <div className="currency-input">
+                <span>Rp</span>
+                <RupiahInput
+                  value={form.price}
+                  onChange={handlePriceChange}
+                />
+              </div>
+              <div className="currency-input markup-input" title="Persentase margin dari HPP">
+                <span>+</span>
+                <input
+                  type="number"
+                  step="any"
+                  value={markupPct}
+                  onChange={(e) => handleMarkupChange(e.target.value)}
+                  aria-label="Persentase markup harga jual"
+                />
+                <span>%</span>
+              </div>
             </div>
           </div>
 

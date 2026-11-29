@@ -1,8 +1,9 @@
-import { Boxes, Check, Download, Eye, Minus, Package, Plus, ScanBarcode, Trash2, FileSpreadsheet } from 'lucide-react';
+import { Boxes, Check, Download, Eye, Loader2, Minus, Package, Plus, ScanBarcode, Trash2, FileSpreadsheet } from 'lucide-react';
 import { money } from '../utils/format';
 
 export function BatchPage({
   batch,
+  busy,
   onUpdateQty,
   onRemove,
   onSubmitBatch,
@@ -92,19 +93,21 @@ export function BatchPage({
 
         <button
           type="button"
-          className="primary-btn full-btn"
-          disabled={!batch.length}
+          className={`primary-btn full-btn ${busy ? 'is-busy' : ''}`}
+          disabled={!batch.length || busy}
           onClick={onSubmitBatch}
         >
-          <Check size={17} /> Simpan & kirim batch
+          {busy ? <Loader2 size={17} className="spin" /> : <Check size={17} />}
+          {busy ? 'Mengirim batch...' : 'Simpan & kirim batch'}
         </button>
         <button
           type="button"
-          className="outline-btn full-btn"
-          disabled={!newItemsOnly.length}
+          className={`outline-btn full-btn ${busy ? 'is-busy' : ''}`}
+          disabled={!newItemsOnly.length || busy}
           onClick={onExportIposExcel}
         >
-          <Download size={16} /> Export Excel iPOS
+          {busy ? <Loader2 size={16} className="spin" /> : <Download size={16} />}
+          {busy ? 'Menyiapkan Excel...' : 'Export Excel iPOS'}
         </button>
         <button
           type="button"

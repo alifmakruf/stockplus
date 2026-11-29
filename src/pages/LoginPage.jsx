@@ -1,16 +1,41 @@
 import { useState } from 'react';
-import { ChevronRight, ShieldCheck, Sparkles, UserRound, Users } from 'lucide-react';
-import { SHIFTS } from '../config/appConfig';
+import { ChevronRight, KeyRound, Lock, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { API_CONFIG, SHIFTS } from '../config/appConfig';
+import { apiFetch, setAuthToken } from '../utils/api';
 import { detectShift } from '../utils/format';
 
 export function LoginPage({ onLogin }) {
-  const [name, setName] = useState('Rina');
-  const [role, setRole] = useState('Karyawan');
+  const [username, setUsername] = useState('rina');
+  const [authMode, setAuthMode] = useState('password');
+  const [secret, setSecret] = useState('');
   const [shift, setShift] = useState(() => (detectShift(SHIFTS) === 'pagi' ? 'Pagi' : 'Siang'));
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const login = (e) => {
+  const login = async (e) => {
     e.preventDefault();
-    onLogin({ name: name.trim() || 'Pengguna', role, shift });
+    setError('');
+
+    if (!API_CONFIG.enabled) {
+      onLogin({ name: username.trim() || 'Pengguna', username, role: 'Admin', shift });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = {
+        username: username.trim(),
+        shift,
+        ...(authMode === 'passkey' ? { passkey: secret } : { password: secret }),
+      };
+      const res = await apiFetch('/login', { method: 'POST', body: payload, token: '' });
+      setAuthToken(res.token);
+      onLogin(res.user);
+    } catch (err) {
+      setError(err.message || 'Gagal masuk ke server');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,34 +89,56 @@ export function LoginPage({ onLogin }) {
           </div>
           <div className="eyebrow muted">SELAMAT DATANG KEMBALI</div>
           <h2>Masuk ke workspace</h2>
-          <p className="subtle">Gunakan profil untuk membuka dashboard inventaris.</p>
+          <p className="subtle">Gunakan akun terdaftar untuk membuka dashboard inventaris.</p>
 
-          <label>Nama pengguna</label>
+          <label>Username</label>
           <div className="input-icon">
             <UserRound size={17} />
             <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nama kamu"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Contoh: rina atau admin"
+              autoComplete="username"
             />
           </div>
 
-          <label>Peran akses</label>
+          <label>Metode masuk</label>
           <div className="role-switch">
             <button
               type="button"
-              className={role === 'Karyawan' ? 'selected' : ''}
-              onClick={() => setRole('Karyawan')}
+              className={authMode === 'password' ? 'selected' : ''}
+              onClick={() => {
+                setAuthMode('password');
+                setSecret('');
+              }}
             >
-              <Users size={16} /> Karyawan
+              <Lock size={16} /> Password
             </button>
             <button
               type="button"
-              className={role === 'Admin' ? 'selected' : ''}
-              onClick={() => setRole('Admin')}
+              className={authMode === 'passkey' ? 'selected' : ''}
+              onClick={() => {
+                setAuthMode('passkey');
+                setSecret('');
+              }}
             >
-              <ShieldCheck size={16} /> Admin
+              <KeyRound size={16} /> Passkey
             </button>
+          </div>
+
+          <label>{authMode === 'passkey' ? 'Passkey' : 'Password'}</label>
+          <div className="input-icon">
+            {authMode === 'passkey' ? <KeyRound size={17} /> : <Lock size={17} />}
+            <input
+              required
+              type="password"
+              inputMode={authMode === 'passkey' ? 'numeric' : 'text'}
+              value={secret}
+              onChange={(e) => setSecret(e.target.value)}
+              placeholder={authMode === 'passkey' ? 'Masukkan passkey' : 'Masukkan password'}
+              autoComplete="current-password"
+            />
           </div>
 
           <label>Shift kerja</label>
@@ -112,8 +159,14 @@ export function LoginPage({ onLogin }) {
             </button>
           </div>
 
-          <button className="primary-btn login-btn">
-            Masuk ke Stock Plus <ChevronRight size={18} />
+          {error && (
+            <div className="dup-warn" style={{ marginTop: 10 }}>
+              {error}
+            </div>
+          )}
+
+          <button className="primary-btn login-btn" disabled={loading}>
+            {loading ? 'Memeriksa...' : 'Masuk ke Stock Plus'} <ChevronRight size={18} />
           </button>
           <div className="login-note">
             <ShieldCheck size={15} /> Shift otomatis terdeteksi sesuai jam kerja

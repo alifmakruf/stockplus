@@ -1,6 +1,6 @@
-import { Check, FileSpreadsheet, X } from 'lucide-react';
+import { Check, FileSpreadsheet, Loader2, X } from 'lucide-react';
 
-export function ImportPreviewModal({ preview, onCancel, onConfirm }) {
+export function ImportPreviewModal({ preview, busy, onCancel, onConfirm }) {
   if (!preview) return null;
 
   return (
@@ -56,11 +56,17 @@ export function ImportPreviewModal({ preview, onCancel, onConfirm }) {
         </div>
 
         <div className="modal-actions">
-          <button type="button" className="outline-btn" onClick={onCancel}>
+          <button type="button" className="outline-btn" disabled={busy} onClick={onCancel}>
             Batal
           </button>
-          <button type="button" className="primary-btn" onClick={onConfirm}>
-            <Check size={16} /> Terapkan import
+          <button
+            type="button"
+            className={`primary-btn ${busy ? 'is-busy' : ''}`}
+            disabled={busy}
+            onClick={onConfirm}
+          >
+            {busy ? <Loader2 size={16} className="spin" /> : <Check size={16} />}
+            {busy ? 'Mengimport...' : 'Terapkan import'}
           </button>
         </div>
       </div>

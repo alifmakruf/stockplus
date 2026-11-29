@@ -189,7 +189,7 @@ export function mergeIposItems(existingItems, importedItems) {
 export async function readIposFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
 
-  if (ext === 'csv') {
+  if (ext === 'csv' || ext === 'txt') {
     const Papa = (await import('papaparse')).default;
     return new Promise((resolve, reject) => {
       Papa.parse(file, {
