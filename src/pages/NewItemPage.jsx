@@ -181,7 +181,7 @@ export function NewItemPage({ items, batch, form, setForm, onSaveNew, onCancel }
   const groupExists = groups.includes(form.group.toUpperCase());
 
   function setName(val) {
-    setForm({ ...form, name: val.toUpperCase() });
+    setForm({ ...form, name: val });
   }
 
   function handleCostChange(cost) {
@@ -228,8 +228,9 @@ export function NewItemPage({ items, batch, form, setForm, onSaveNew, onCancel }
               required
               value={form.name}
               placeholder="Contoh: GANCI KUCING"
+              style={{ textTransform: 'uppercase' }}
               onChange={(e) => setName(e.target.value)}
-              onKeyUp={(e) => { if (e.target.value !== e.target.value.toUpperCase()) setName(e.target.value); }}
+              onBlur={(e) => setForm({ ...form, name: e.target.value.toUpperCase() })}
               onPaste={(e) => {
                 e.preventDefault();
                 const txt = e.clipboardData.getData('text').toUpperCase();
